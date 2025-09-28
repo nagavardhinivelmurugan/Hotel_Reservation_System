@@ -1,0 +1,138 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Room {
+    private int roomId;
+    private String customerName;
+    private int days;
+    private boolean isBooked;
+
+    public Room(int roomId) {
+        this.roomId = roomId;
+        this.isBooked = false;
+    }
+
+    public int getRoomId() {
+        return roomId;
+    }
+
+    public boolean isBooked() {
+        return isBooked;
+    }
+
+    public void bookRoom(String customerName, int days) {
+        if (!isBooked) {
+            this.customerName = customerName;
+            this.days = days;
+            this.isBooked = true;
+            System.out.println("Room " + roomId + " booked successfully for " + customerName);
+        } else {
+            System.out.println("Room " + roomId + " is already booked.");
+        }
+    }
+
+    public void cancelBooking() {
+        if (isBooked) {
+            System.out.println("Booking for " + customerName + " cancelled.");
+            this.customerName = null;
+            this.days = 0;
+            this.isBooked = false;
+        } else {
+            System.out.println("Room " + roomId + " is not booked yet.");
+        }
+    }
+
+    public void showBooking() {
+        if (isBooked) {
+            System.out.println("Room ID: " + roomId + ", Customer: " + customerName + ", Days: " + days);
+        } else {
+            System.out.println("Room ID: " + roomId + " is available.");
+        }
+    }
+}
+
+class Hotel {
+    private ArrayList<Room> rooms = new ArrayList<>();
+
+    public Hotel(int totalRooms) {
+        for (int i = 1; i <= totalRooms; i++) {
+            rooms.add(new Room(i));
+        }
+    }
+
+    public void showAllRooms() {
+        for (Room r : rooms) {
+            r.showBooking();
+        }
+    }
+
+    public void bookRoom(int roomId, String customerName, int days) {
+        for (Room r : rooms) {
+            if (r.getRoomId() == roomId) {
+                r.bookRoom(customerName, days);
+                return;
+            }
+        }
+        System.out.println("Room ID not found.");
+    }
+
+    public void cancelBooking(int roomId) {
+        for (Room r : rooms) {
+            if (r.getRoomId() == roomId) {
+                r.cancelBooking();
+                return;
+            }
+        }
+        System.out.println("Room ID not found.");
+    }
+}
+
+public class HotelReservationSystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Hotel hotel = new Hotel(5); // 5 rooms in hotel
+
+        while (true) {
+            System.out.println("\n===== Hotel Menu =====");
+            System.out.println("1. Show All Rooms");
+            System.out.println("2. Book Room");
+            System.out.println("3. Cancel Booking");
+            System.out.println("4. Exit");
+            System.out.print("Enter choice: ");
+
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    hotel.showAllRooms();
+                    break;
+
+                case 2:
+                    System.out.print("Enter Room ID: ");
+                    int roomId = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Customer Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter No. of Days: ");
+                    int days = sc.nextInt();
+                    hotel.bookRoom(roomId, name, days);
+                    break;
+
+                case 3:
+                    System.out.print("Enter Room ID to cancel: ");
+                    int cancelId = sc.nextInt();
+                    hotel.cancelBooking(cancelId);
+                    break;
+
+                case 4:
+                    System.out.println("Exiting... Thank you!");
+                    sc.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
